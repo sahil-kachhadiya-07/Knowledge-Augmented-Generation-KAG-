@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAG GST POC - Knowledge-Augmented Generation for GST Laws</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .query-section {
+            margin-bottom: 30px;
+        }
+
+        .query-form {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .query-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .query-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .submit-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .example-queries {
+            margin-top: 20px;
+        }
+
+        .example-queries h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .example-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 10px;
+        }
+
+        .example-item {
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            border-left: 4px solid #3498db;
+        }
+
+        .example-item:hover {
+            background: #e9ecef;
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #27ae60;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .confidence-badge {
+            background: #27ae60;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .answer-content {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .knowledge-sources {
+            margin-top: 20px;
+        }
+
+        .knowledge-sources h4 {
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+
+        .source-item {
+            background: white;
+            padding: 10px 15px;
+            margin: 5px 0;
+            border-radius: 6px;
+            border-left: 3px solid #3498db;
+            font-size: 0.9em;
+        }
+
+        .reasoning-steps {
+            margin-top: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e1e8ed;
+        }
+
+        .reasoning-steps h4 {
+            color: #34495e;
+            margin-bottom: 10px;
+        }
+
+        .error-message {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .stats-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .query-form {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 KAG GST POC</h1>
+            <p>Knowledge-Augmented Generation for GST Laws</p>
+        </div>
+
+        <div class="main-content">
+            <div class="query-section">
+                <form class="query-form" id="queryForm">
+                    <input 
+                        type="text" 
+                        class="query-input" 
+                        id="queryInput" 
+                        placeholder="Ask a question about GST laws, tax rates, compliance, or regulations..."
+                        required
+                    >
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        Ask KAG
+                    </button>
+                </form>
+
+                <div class="example-queries">
+                    <h3>💡 Example Questions</h3>
+                    <div class="example-list">
+                        <div class="example-item" onclick="setQuery('What is the GST rate for restaurant services?')">
+                            What is the GST rate for restaurant services?
+                        </div>
+                        <div class="example-item" onclick="setQuery('When is GSTR-3B due for filing?')">
+                            When is GSTR-3B due for filing?
+                        </div>
+                        <div class="example-item" onclick="setQuery('What are the eligibility criteria for input tax credit?')">
+                            What are the eligibility criteria for input tax credit?
+                        </div>
+                        <div class="example-item" onclick="setQuery('What is the place of supply rule for goods?')">
+                            What is the place of supply rule for goods?
+                        </div>
+                        <div class="example-item" onclick="setQuery('What is reverse charge mechanism in GST?')">
+                            What is reverse charge mechanism in GST?
+                        </div>
+                        <div class="example-item" onclick="setQuery('What are the GST registration threshold limits?')">
+                            What are the GST registration threshold limits?
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <!-- Results will be populated here -->
+            </div>
+
+            <div class="stats-section">
+                <h3>📊 Knowledge Base Statistics</h3>
+                <div class="stats-grid" id="statsGrid">
+                    <!-- Stats will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let isLoading = false;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+            setupEventListeners();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            const form = document.getElementById('queryForm');
+            const input = document.getElementById('queryInput');
+            
+            form.addEventListener('submit', handleSubmit);
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSubmit(e);
+                }
+            });
+        }
+
+        // Handle form submission
+        async function handleSubmit(e) {
+            e.preventDefault();
+            
+            if (isLoading) return;
+            
+            const query = document.getElementById('queryInput').value.trim();
+            if (!query) return;
+            
+            await processQuery(query);
+        }
+
+        // Set query from example
+        function setQuery(query) {
+            document.getElementById('queryInput').value = query;
+            document.getElementById('queryInput').focus();
+        }
+
+        // Process the query
+        async function processQuery(query) {
+            isLoading = true;
+            updateUI();
+            
+            try {
+                const response = await fetch('/api/query', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ question: query })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    displayError(data.error || 'An error occurred');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                displayError('Network error. Please check your connection and try again.');
+            } finally {
+                isLoading = false;
+                updateUI();
+            }
+        }
+
+        // Update UI based on loading state
+        function updateUI() {
+            const submitBtn = document.getElementById('submitBtn');
+            const resultsSection = document.getElementById('resultsSection');
+            
+            if (isLoading) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Processing...';
+                resultsSection.style.display = 'block';
+                resultsSection.innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>🧠 KAG is analyzing your question and retrieving relevant GST knowledge...</p>
+                    </div>
+                `;
+            } else {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Ask KAG';
+            }
+        }
+
+        // Display results
+        function displayResults(data) {
+            const resultsSection = document.getElementById('resultsSection');
+            
+            const confidencePercentage = Math.round(data.confidence * 100);
+            const confidenceColor = data.confidence > 0.8 ? '#27ae60' : data.confidence > 0.6 ? '#f39c12' : '#e74c3c';
+            
+            resultsSection.innerHTML = `
+                <div class="result-card">
+                    <div class="result-header">
+                        <h3>📋 Answer</h3>
+                        <div class="confidence-badge" style="background: ${confidenceColor}">
+                            ${confidencePercentage}% Confidence
+                        </div>
+                    </div>
+                    <div class="answer-content">
+                        ${formatAnswer(data.answer)}
+                    </div>
+                    
+                    ${data.knowledge_sources && data.knowledge_sources.length > 0 ? `
+                        <div class="knowledge-sources">
+                            <h4>📚 Knowledge Sources</h4>
+                            ${data.knowledge_sources.map(source => `
+                                <div class="source-item">
+                                    <strong>${source.type}:</strong> ${source.name}
+                                    <br><small>${source.description}</small>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    
+                    ${data.reasoning_steps ? `
+                        <div class="reasoning-steps">
+                            <h4>🧠 Reasoning Process</h4>
+                            <div style="white-space: pre-line; line-height: 1.6;">
+                                ${data.reasoning_steps}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // Format answer text
+        function formatAnswer(answer) {
+            return answer
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/\n/g, '<br>')
+                .replace(/^/, '<p>')
+                .replace(/$/, '</p>');
+        }
+
+        // Display error
+        function displayError(message) {
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.innerHTML = `
+                <div class="error-message">
+                    <strong>❌ Error:</strong> ${message}
+                </div>
+            `;
+        }
+
+        // Load knowledge base statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/knowledge/stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayStats(data.stats);
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Display statistics
+        function displayStats(stats) {
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-number">${stats.total_entities}</div>
+                    <div class="stat-label">GST Entities</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">${stats.total_relationships}</div>
+                    <div class="stat-label">Relationships</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">${stats.total_tax_rates}</div>
+                    <div class="stat-label">Tax Rates</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">${stats.total_compliance_forms}</div>
+                    <div class="stat-label">Compliance Forms</div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
