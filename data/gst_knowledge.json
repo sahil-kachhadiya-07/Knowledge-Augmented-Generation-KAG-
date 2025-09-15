@@ -1,0 +1,231 @@
+{
+  "knowledge_graph": {
+    "entities": {
+      "gst": {
+        "id": "gst",
+        "name": "Goods and Services Tax",
+        "type": "tax_system",
+        "description": "A comprehensive indirect tax levied on the supply of goods and services in India",
+        "properties": {
+          "effective_date": "2017-07-01",
+          "replaces": ["VAT", "Service Tax", "Central Excise", "Entry Tax"],
+          "constitutional_amendment": "101st Amendment Act, 2016"
+        }
+      },
+      "cgst": {
+        "id": "cgst",
+        "name": "Central Goods and Services Tax",
+        "type": "tax_component",
+        "description": "Central component of GST levied by the Central Government",
+        "properties": {
+          "rate_range": "0% to 28%",
+          "collected_by": "Central Government",
+          "applies_to": "intrastate_supplies"
+        }
+      },
+      "sgst": {
+        "id": "sgst",
+        "name": "State Goods and Services Tax",
+        "type": "tax_component",
+        "description": "State component of GST levied by the State Government",
+        "properties": {
+          "rate_range": "0% to 28%",
+          "collected_by": "State Government",
+          "applies_to": "intrastate_supplies"
+        }
+      },
+      "igst": {
+        "id": "igst",
+        "name": "Integrated Goods and Services Tax",
+        "type": "tax_component",
+        "description": "Integrated tax levied on interstate supplies and imports",
+        "properties": {
+          "rate_range": "0% to 28%",
+          "collected_by": "Central Government",
+          "applies_to": ["interstate_supplies", "imports"]
+        }
+      },
+      "utgst": {
+        "id": "utgst",
+        "name": "Union Territory Goods and Services Tax",
+        "type": "tax_component",
+        "description": "Union Territory component of GST for supplies within Union Territories",
+        "properties": {
+          "rate_range": "0% to 28%",
+          "collected_by": "Union Territory Government",
+          "applies_to": "intra_ut_supplies"
+        }
+      }
+    },
+    "relationships": [
+      {
+        "from": "gst",
+        "to": "cgst",
+        "type": "comprises",
+        "description": "GST includes CGST as a component"
+      },
+      {
+        "from": "gst",
+        "to": "sgst",
+        "type": "comprises",
+        "description": "GST includes SGST as a component"
+      },
+      {
+        "from": "gst",
+        "to": "igst",
+        "type": "comprises",
+        "description": "GST includes IGST as a component"
+      },
+      {
+        "from": "gst",
+        "to": "utgst",
+        "type": "comprises",
+        "description": "GST includes UTGST as a component"
+      }
+    ]
+  },
+  "tax_rates": {
+    "0_percent": {
+      "rate": 0,
+      "description": "Nil rate - no tax",
+      "examples": ["fresh vegetables", "milk", "books", "newspapers", "educational services"]
+    },
+    "5_percent": {
+      "rate": 5,
+      "description": "Low rate",
+      "examples": ["railway tickets", "economy class air travel", "restaurant services", "medicines"]
+    },
+    "12_percent": {
+      "rate": 12,
+      "description": "Standard rate - lower",
+      "examples": ["processed foods", "computers", "mobile phones", "restaurant services with AC"]
+    },
+    "18_percent": {
+      "rate": 18,
+      "description": "Standard rate - higher",
+      "examples": ["soaps", "toothpaste", "capital goods", "telecom services", "financial services"]
+    },
+    "28_percent": {
+      "rate": 28,
+      "description": "Highest rate",
+      "examples": ["luxury cars", "cigarettes", "aerated drinks", "5-star hotel services"]
+    }
+  },
+  "threshold_limits": {
+    "registration_compulsory": {
+      "goods": {
+        "normal_states": 400000,
+        "special_category_states": 200000,
+        "unit": "INR"
+      },
+      "services": {
+        "normal_states": 200000,
+        "special_category_states": 100000,
+        "unit": "INR"
+      }
+    },
+    "composition_scheme": {
+      "goods": {
+        "normal_states": 1500000,
+        "special_category_states": 750000,
+        "unit": "INR"
+      }
+    }
+  },
+  "compliance_requirements": {
+    "gstr1": {
+      "form_name": "GSTR-1",
+      "description": "Outward supplies return",
+      "frequency": "monthly",
+      "due_date": "11th of following month"
+    },
+    "gstr3b": {
+      "form_name": "GSTR-3B",
+      "description": "Summary return with payment",
+      "frequency": "monthly",
+      "due_date": "20th of following month"
+    },
+    "gstr9": {
+      "form_name": "GSTR-9",
+      "description": "Annual return",
+      "frequency": "annual",
+      "due_date": "31st December of following year"
+    }
+  },
+  "input_tax_credit": {
+    "eligibility": [
+      "Taxpayer must be registered under GST",
+      "Goods/services must be used for business purposes",
+      "Valid tax invoice must be available",
+      "Goods/services must be received",
+      "Tax must have been paid to government"
+    ],
+    "restrictions": [
+      "Motor vehicles (except for specific business use)",
+      "Food and beverages for personal consumption",
+      "Membership of clubs, health centers",
+      "Beauty treatment, health services for employees",
+      "Works contract services for construction of immovable property"
+    ]
+  },
+  "place_of_supply": {
+    "goods": {
+      "rule": "Location where goods are delivered",
+      "exceptions": [
+        "Goods delivered to third party - location of third party",
+        "Goods assembled/installed - location of assembly/installation",
+        "Goods on board conveyance - location where goods are taken on board"
+      ]
+    },
+    "services": {
+      "rule": "Location of service recipient",
+      "exceptions": [
+        "Services related to immovable property - location of property",
+        "Restaurant services - location of restaurant",
+        "Transportation services - place of origin"
+      ]
+    }
+  },
+  "time_of_supply": {
+    "goods": {
+      "general_rule": "Earlier of invoice date or payment date",
+      "exceptions": [
+        "Goods sent on approval - date of approval",
+        "Goods sent for testing - date of return",
+        "Continuous supply - each payment due date"
+      ]
+    },
+    "services": {
+      "general_rule": "Earlier of invoice date or payment date",
+      "exceptions": [
+        "Services provided continuously - each payment due date",
+        "Services provided under reverse charge - date of payment"
+      ]
+    }
+  },
+  "reverse_charge": {
+    "description": "Liability to pay tax shifts from supplier to recipient",
+    "applicable_cases": [
+      "Services from unregistered person",
+      "Import of services",
+      "Goods from unregistered person (above threshold)",
+      "Specific services notified by government"
+    ]
+  },
+  "exemptions": {
+    "goods": [
+      "Agricultural produce",
+      "Live animals",
+      "Human blood and blood products",
+      "Educational materials",
+      "Religious items"
+    ],
+    "services": [
+      "Educational services",
+      "Healthcare services",
+      "Religious services",
+      "Services by government",
+      "Services to government"
+    ]
+  }
+}
